@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Chittoor: Tree Record Prototype</title>
+<style>
+:root{--bg:#052b1a;--card:#0f3d2a;--field:#06281a;--line:#1f6b47;--ink:#f4f1df;--muted:#b9c9b9;--acc:#3ddc8a;--accink:#052b1a;--warn:#f59e0b;--err:#ffb4ab;--errbg:#4a1f1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:8px 0 14px;font-weight:600}
+h2{font-size:1.6rem;margin:0 0 16px;font-weight:600}
+h3{margin:18px 0 8px;font-size:1.1rem}
+.team{color:var(--muted);margin:0 0 16px}
+.banner{background:var(--warn);color:#2b1b00;padding:14px 16px;border-radius:12px;margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tabs button{padding:14px 8px;border:2px solid var(--acc);border-radius:12px;background:transparent;color:var(--acc);font-size:1.05rem;cursor:pointer}
+.tabs button.wide{grid-column:1/-1}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--accink)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin:16px 0}
+label{display:block;margin:16px 0 6px}
+input,select,textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit}
+input::placeholder,textarea::placeholder{color:#6f8a79}
+input[type=file]{padding:10px}
+button.main{margin-top:20px;padding:14px 28px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font:inherit;cursor:pointer}
+button.alt{margin-top:12px;padding:12px 24px;border:2px solid var(--acc);border-radius:10px;background:transparent;color:var(--acc);font:inherit;cursor:pointer}
+.msg{padding:14px;border-radius:10px;margin:0 0 16px}
+.msg.err{background:var(--errbg);color:var(--err);border:1px solid var(--err)}
+.msg.ok{background:#14542f;color:#c6f7da;border:1px solid var(--acc)}
+.preview{max-width:100%;max-height:240px;margin-top:10px;border-radius:10px;display:none}
+.hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.list button{width:100%;text-align:left;padding:12px 2px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.list small{color:var(--muted)}
+.rec img.photo{max-width:100%;border-radius:10px;margin:8px 0}
+.rec dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0}
+.rec dt{color:var(--muted)}.rec dd{margin:0}
+.tag{display:inline-block;padding:2px 10px;border:1px solid var(--acc);border-radius:99px;font-size:.85rem}
+.qr img{width:150px;height:150px;background:#fff;padding:6px;border-radius:6px}
+.hist{border-top:1px solid var(--line);padding:10px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.scope{color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Project Chittoor: Tree Record Prototype</h1>
+<p class="team">Team Blitz Byte · Atria Institute of Technology · ASIP</p>
+<div class="banner">SIMULATED DATA. Records and photos here are test data, stored only in this browser. They are not real field evidence.</div>
+
+<div class="tabs" role="tablist">
+  <button role="tab" data-tab="reg" aria-selected="true">Register a tree</button>
+  <button role="tab" data-tab="insp" aria-selected="false">Inspect</button>
+  <button role="tab" data-tab="look" aria-selected="false">Look up</button>
+  <button role="tab" data-tab="log" class="wide" aria-selected="false">Test log</button>
+</div>
+
+<div id="msg" role="status"></div>
+
+<!-- REGISTER -->
+<section id="v-reg">
+  <h2>Register a tree</h2>
+  <label for="species">Species</label>
+  <select id="species">
+    <option>Neem</option><option>Mango</option><option>Tamarind</option>
+    <option>Jamun</option><option>Pongamia</option><option>Banyan</option>
+  </select>
+  <label for="date">Planting date</label>
+  <input type="date" id="date">
+  <label for="loc">Location description (village, cluster, plot)</label>
+  <input type="text" id="loc" placeholder="Example: Cluster A, plot 3">
+  <label for="lat">Latitude (optional)</label>
+  <input type="text" id="lat" inputmode="decimal">
+  <label for="lng">Longitude (optional)</label>
+  <input type="text" id="lng" inputmode="decimal">
+  <button type="button" class="alt" id="gps">Use my current GPS location</button>
+  <label for="locsrc">Location source</label>
+  <select id="locsrc">
+    <option>Simulated test value</option>
+    <option>Typed by field worker</option>
+    <option>Device GPS</option>
+  </select>
+  <label for="health">Initial health</label>
+  <select id="health"><option>Healthy</option><option>Weak</option><option>Poor</option></select>
+  <label for="photo">Photograph of the tree</label>
+  <input type="file" id="photo" accept="image/*">
+  <img id="preview" class="preview" alt="Photo preview">
+  <p class="hint" id="nophoto">No image added yet.</p>
+  <label for="imgsrc">Image status</label>
+  <select id="imgsrc">
+    <option>Simulated test image</option>
+    <option>Real photo (permission confirmed)</option>
+  </select>
+  <button type="button" class="main" id="save">Save and generate QR code</button>
+</section>
+<div id="result"></div>
+
+<!-- INSPECT -->
+<section id="v-insp" hidden>
+  <h2>Inspect a tree</h2>
+  <label for="iid">Tree ID</label>
+  <select id="iid"></select>
+  <label for="idate">Inspection date</label>
+  <input type="date" id="idate">
+  <label for="ihealth">Health now</label>
+  <select id="ihealth"><option>Healthy</option><option>Weak</option><option>Poor</option><option>Not found</option></select>
+  <label for="inotes">Notes</label>
+  <textarea id="inotes" rows="3" placeholder="Example: New leaves, supports intact"></textarea>
+  <label for="iphoto">Inspection photo</label>
+  <input type="file" id="iphoto" accept="image/*">
+  <img id="ipreview" class="preview" alt="Inspection photo preview">
+  <label for="iimgsrc">Image status</label>
+  <select id="iimgsrc"><option>Simulated test image</option><option>Real photo (permission confirmed)</option></select>
+  <button type="button" class="main" id="isave">Save inspection</button>
+</section>
+
+<!-- LOOK UP -->
+<section id="v-look" hidden>
+  <h2>Look up a tree</h2>
+  <label for="lookid">Tree ID</label>
+  <div class="row">
+    <input type="text" id="lookid" placeholder="CHT-0001" autocapitalize="characters">
+    <button type="button" class="alt" id="find" style="flex:0 0 100px;margin:0">Find</button>
+  </div>
+  <h3>Saved records</h3>
+  <ul class="list" id="list"></ul>
+  <div id="record"></div>
+</section>
+
+<!-- TEST LOG -->
+<section id="v-log" hidden>
+  <h2>Test log</h2>
+  <label for="t1">What was tested</label><input type="text" id="t1" placeholder="Example: Save with no location">
+  <label for="t2">Input</label><input type="text" id="t2">
+  <label for="t3">Expected result</label><input type="text" id="t3">
+  <label for="t4">Actual result</label><input type="text" id="t4">
+  <label for="t5">Pass or fail</label>
+  <select id="t5"><option>Pass</option><option>Fail</option></select>
+  <label for="t6">Fix or note</label><input type="text" id="t6">
+  <button type="button" class="main" id="tsave">Add to test log</button>
+  <h3>Entries</h3>
+  <div class="scroll" id="logtable"></div>
+</section>
+
+<p class="scope">Scope: registers a tree, records inspections, and looks up a tree’s history. It does not cover all Chittoor trees, real tag printing or shared online storage.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const KEY="chittoor_records_v2", LOGKEY="chittoor_testlog_v2";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+
+function records(){
+  let r=read(KEY,null);
+  if(!r){ // three simulated sample trees with no image
+    r=[["Neem","Cluster A, plot 1","Healthy"],["Mango","Cluster A, plot 2","Weak"],["Jamun","Cluster B, plot 1","Healthy"]]
+      .map((s,i)=>({id:"CHT-000"+(i+1),species:s[0],date:"2026-11-01",location:s[1]+" (sample)",lat:"",lng:"",
+        locationSource:"Simulated test value",health:s[2],photo:"",imageStatus:"No image (simulated record)",inspections:[]}));
+    write(KEY,r);
+  }
+  return r;
+}
+function nextId(l){const m=l.reduce((a,r)=>Math.max(a,parseInt(r.id.slice(4),10)||0),0);return "CHT-"+String(m+1).padStart(4,"0")}
+
+function msg(t,type){const m=$("msg");m.className="msg "+type;m.textContent=t;m.scrollIntoView({behavior:"smooth",block:"start"})}
+function clearMsg(){$("msg").className="";$("msg").textContent=""}
+
+function tab(n){
+  ["reg","insp","look","log"].forEach(k=>{$("v-"+k).hidden=k!==n});
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
+  $("result").innerHTML=n==="reg"?$("result").innerHTML:"";
+  clearMsg();
+  if(n==="insp")fillIds(); if(n==="look")renderList(); if(n==="log")renderLog();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+// photo handling: shrink before storing
+function photoInput(inputId,previewId,hintId,setter){
+  $(inputId).onchange=e=>{
+    const f=e.target.files[0];setter("");
+    $(previewId).style.display="none"; if(hintId)$(hintId).style.display="block";
+    if(!f)return;
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();im.onload=()=>{
+      const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      const d=c.toDataURL("image/jpeg",.7);setter(d);
+      $(previewId).src=d;$(previewId).style.display="block"; if(hintId)$(hintId).style.display="none";
+    };im.src=fr.result};
+    fr.readAsDataURL(f);
+  };
+}
+let photo="",iphoto="";
+photoInput("photo","preview","nophoto",v=>photo=v);
+photoInput("iphoto","ipreview",null,v=>iphoto=v);
+
+$("gps").onclick=()=>{
+  if(!navigator.geolocation)return msg("This browser cannot read GPS. Type the location instead.","err");
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("lat").value=p.coords.latitude.toFixed(6);$("lng").value=p.coords.longitude.toFixed(6);
+    $("locsrc").value="Device GPS";
+  },()=>msg("GPS was not available. Type the location instead.","err"),{enableHighAccuracy:true,timeout:10000});
+};
+
+$("save").onclick=()=>{
+  const loc=$("loc").value.trim(),lat=$("lat").value.trim(),lng=$("lng").value.trim();
+  if(!$("species").value)return msg("Choose a species.","err");
+  if(!loc&&!(lat&&lng))return msg("Enter a location description or GPS coordinates.","err");
+  if(!photo)return msg("Add a photograph of the tree.","err");
+  const l=records();
+  const r={id:nextId(l),species:$("species").value,date:$("date").value||today(),location:loc||"(coordinates only)",lat,lng,
+    locationSource:$("locsrc").value,health:$("health").value,photo,imageStatus:$("imgsrc").value,inspections:[]};
+  l.push(r);
+  if(!write(KEY,l))return msg("Could not save. Browser storage is full or blocked.","err");
+  msg("Registered "+r.id+". The record is saved and can be opened from Look up.","ok");
+  showRecord(r.id,$("result"),false);
+  $("loc").value="";$("lat").value="";$("lng").value="";$("photo").value="";photo="";
+  $("preview").style.display="none";$("nophoto").style.display="block";
+};
+
+function fillIds(){
+  $("iid").innerHTML=records().map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.species)}</option>`).join("");
+  if(!$("idate").value)$("idate").value=today();
+}
+$("isave").onclick=()=>{
+  if(!$("inotes").value.trim()&&!iphoto)return msg("Add notes or a photograph for the inspection.","err");
+  const l=records(),r=l.find(x=>x.id===$("iid").value);
+  r.inspections.push({date:$("idate").value||today(),health:$("ihealth").value,notes:$("inotes").value.trim(),
+    photo:iphoto,imageStatus:iphoto?$("iimgsrc").value:"No image"});
+  if(!write(KEY,l))return msg("Could not save. Browser storage is full or blocked.","err");
+  $("inotes").value="";$("iphoto").value="";iphoto="";$("ipreview").style.display="none";
+  tab("look");showRecord(r.id,$("record"),true);
+  msg("Inspection saved for "+r.id+".","ok");
+};
+
+function renderList(){
+  const l=records();
+  $("list").innerHTML=l.map(r=>`<li><button data-id="${esc(r.id)}">${esc(r.id)} · ${esc(r.species)}<br><small>${esc(r.location)} · ${esc(r.health)}</small></button></li>`).join("");
+  $("list").querySelectorAll("button").forEach(b=>b.onclick=()=>showRecord(b.dataset.id,$("record"),true));
+}
+
+function showRecord(id,box,scroll){
+  const r=records().find(x=>x.id===id.trim().toUpperCase());
+  if(!r){box.innerHTML="";return msg("No record found for "+id+". Check the ID and try again.","err")}
+  const coords=(r.lat&&r.lng)?r.lat+", "+r.lng:"None";
+  const hist=r.inspections.length?r.inspections.map(i=>`<div class="hist"><b>${esc(i.date)}</b> · ${esc(i.health)}<br>${esc(i.notes||"No notes")}
+    ${i.photo?`<br><img class="photo" src="${i.photo}" alt="Inspection photo" style="max-width:200px"><br><span class="tag">${esc(i.imageStatus)}</span>`:""}</div>`).join("")
+    :'<p class="hint">No inspections yet. Status: Registered, not yet inspected.</p>';
+  box.innerHTML=`<section class="rec"><h2>${esc(r.id)}</h2>
+    ${r.photo?`<img class="photo" src="${r.photo}" alt="Photo for ${esc(r.id)}">`:'<p class="hint">No image (simulated record)</p>'}
+    <dl><dt>Species</dt><dd>${esc(r.species)}</dd><dt>Planted</dt><dd>${esc(r.date)}</dd>
+    <dt>Location</dt><dd>${esc(r.location)}</dd><dt>Coordinates</dt><dd>${esc(coords)}</dd>
+    <dt>Location source</dt><dd><span class="tag">${esc(r.locationSource)}</span></dd>
+    <dt>Initial health</dt><dd>${esc(r.health)}</dd>
+    <dt>Image status</dt><dd><span class="tag">${esc(r.imageStatus)}</span></dd></dl>
+    <div class="qr" id="qr-${esc(r.id)}"></div><p class="hint">The QR code holds the tree ID only: ${esc(r.id)}</p>
+    <h3>Inspection history</h3>${hist}</section>`;
+  try{const q=qrcode(0,"M");q.addData(r.id);q.make();box.querySelector(".qr").innerHTML=q.createImgTag(5)}
+  catch(e){box.querySelector(".qr").textContent="QR code needs internet. ID: "+r.id}
+  if(scroll)box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("find").onclick=()=>{if($("lookid").value.trim())showRecord($("lookid").value,$("record"),true)};
+$("lookid").onkeydown=e=>{if(e.key==="Enter")$("find").click()};
+
+function renderLog(){
+  const l=read(LOGKEY,[]);
+  $("logtable").innerHTML=l.length?`<table><tr><th>Test</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th><th>Fix</th></tr>`+
+    l.map(t=>`<tr>${t.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")+"</table>":'<p class="hint">No test entries yet.</p>';
+}
+$("tsave").onclick=()=>{
+  if(!$("t1").value.trim())return msg("Enter what was tested.","err");
+  const l=read(LOGKEY,[]);
+  l.push(["t1","t2","t3","t4","t5","t6"].map(k=>$(k).value.trim()||"-"));
+  write(LOGKEY,l);["t1","t2","t3","t4","t6"].forEach(k=>$(k).value="");
+  renderLog();clearMsg();
+};
+
+$("date").value=today();
+records();
+</script>
+</body>
+</html>
